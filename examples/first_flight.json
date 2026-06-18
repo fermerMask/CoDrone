@@ -1,0 +1,9 @@
+{
+  "name": "はじめての飛行",
+  "commands": [
+    { "type": "pair", "args": {} },
+    { "type": "takeoff", "args": {} },
+    { "type": "hover", "args": { "seconds": 3 } },
+    { "type": "land", "args": {} }
+  ]
+}
