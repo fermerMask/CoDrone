@@ -1,70 +1,43 @@
-# CoDrone EDU 日本語ブロック教材エディタ
+# CoDrone EDU Blockly Editor
 
-CoDrone EDU向けの日本語Blockly教材エディタのMVPです。
+[日本語の原文](README.ja.md)
 
-- 公式サイトのHTML/CSS/JSはコピーしていません。
-- Blocklyで日本語ブロックを定義し、CoDrone EDU Python API向けのコードを生成します。
-- 実機実行はローカルのFastAPIサーバーが担当します。
-- 初期状態では `dry_run=true` のため、ドローンを接続しなくても動作確認できます。
+Build a program with Japanese Blockly blocks and inspect the Python it generates for CoDrone EDU. The local FastAPI service can walk through a command sequence without a connected drone.
 
-## 構成
+![Concept illustration for CoDrone EDU Blockly Editor](overview.svg)
 
-```text
-frontend/  React + Vite + Blockly
-backend/   FastAPI + codrone_edu 実行ラッパー
-examples/  サンプルプログラム
-```
+*Concept illustration*
 
-## 1. フロントエンド起動
+## Start in simulation mode
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Use Python with venv and Node.js 22.12+ with npm. From the repository root, open two terminals. These commands use a POSIX shell.
 
-ブラウザで表示されたURLを開きます。
-
-## 2. バックエンド起動
+**Terminal 1 · API**
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS/Linux
 source .venv/bin/activate
-
-pip install -r requirements.txt
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-## 3. 実機で飛ばす場合
+**Terminal 2 · Editor**
 
-`frontend/src/App.tsx` の送信payloadで `dry_run: false` に変更してください。
-
-```ts
-const payload = { commands, dry_run: false };
+```bash
+cd frontend
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-安全のため、最初は必ずプロペラガード付き・広い場所・低バッテリーでない状態で、短いプログラムだけ実行してください。
+Open [the editor](http://localhost:5173). Port 5173 tells the editor to use the API on port 8000.
 
-## 実装済みブロック
+| Control | Meaning |
+| --- | --- |
+| シミュレーション実行 | Dry run. Keep this checked to avoid sending hardware commands. |
+| 実行 | Run the current sequence |
+| Python保存 | Download the generated Python file |
 
-- 接続する
-- 離陸する
-- 着陸する
-- 緊急停止する
-- N秒ホバリングする
-- 前/後/左/右にN cm進む
-- 左/右にN度回転する
+## First exercise
 
-## 今後の拡張候補
-
-- LED色変更
-- バッテリー取得
-- 高度・距離センサー取得
-- 条件分岐・繰り返し
-- 教材テンプレート
-- Blockly XML保存/読込
-- Pythonコードのダウンロード
+Use [first_flight.json](examples/first_flight.json) as a reference. Recreate the sequence in blocks, keep dry run enabled and inspect the execution log. Change the hover duration and compare the generated Python. A dry run checks the command flow without modeling flight physics.
